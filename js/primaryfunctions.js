@@ -1,5 +1,5 @@
-import { tasksObject } from './variables.js';
-import { renderTasks } from './secondaryfunctions.js';
+import { tasksObject } from './main.js';
+import { renderTasks, inputValidator } from './secondaryfunctions.js';
 
 //Función primaria: Cargar tareas.
 export async function loadTasks() {
@@ -19,39 +19,39 @@ export async function addTasks() {
     const alertTitle = document.getElementById('alertTitle');
     const alertDueDate = document.getElementById('alertDueDate');
 
-    if (!taskTitle.value.trim() && !taskDueDate.value) {
-        alertTitle.textContent = 'Debes añadir el título de la tarea';
-        alertDueDate.textContent = 'Debes añadir la fecha límite de la tarea';
-        return;
-    } else if (!taskTitle.value.trim()) {
-        alertTitle.textContent = 'Debes añadir el título de la tarea';
-        alertDueDate.textContent = '';
-        return;
-    } else if (!taskDueDate.value) {
-        alertTitle.textContent = '';
-        alertDueDate.textContent = 'Debes añadir la fecha límite de la tarea';
-        return;
-    };
-
-    const newTask = {
-        id: Date.now(),
-        title: taskTitle.value.trim(),
-        creationDate: new Date().toLocaleDateString(),
-        dueDate: new Date(taskDueDate.value + "T00:00:00").toLocaleDateString(),
-        status: 'Pendiente',
-    };
-
-    tasksObject.tasks.push(newTask);
-
-    renderTasks(newTask);
-
-    taskTitle.value = '';
-    taskDueDate.value = '';
     alertTitle.textContent = '';
     alertDueDate.textContent = '';
+
+    try {
+        await Promise.all([
+            inputValidator(taskTitle.value.trim()),
+            inputValidator(taskDueDate.value)
+        ]);
+        
+        alertTitle.textContent = '';
+        alertDueDate.textContent = '';
+        
+        const newTask = {
+            id: Date.now(),
+            title: taskTitle.value.trim(),
+            creationDate: new Date().toLocaleDateString(),
+            dueDate: new Date(taskDueDate.value + "T00:00:00").toLocaleDateString(),
+            status: 'Pendiente',
+        };
+
+        tasksObject.tasks.push(newTask);
+        renderTasks(newTask);
+        
+        taskTitle.value = '';
+        taskDueDate.value = '';
+
+    } catch (error) {
+        if (!taskTitle.value.trim()) {alertTitle.textContent = error};
+        if (!taskDueDate.value) {alertDueDate.textContent = error};
+    }
 };
 
 //Función primaria: Guardar tareas.
 export async function saveTasks() {
-    localStorage.setItem('tasks', JSON.stringify(tasksObject.tasks)); // Se guarda en JSON en local.
+    localStorage.setItem('tasks', JSON.stringify(tasksObject.tasks)); // Se guarda en JSON en localstorage.
 };

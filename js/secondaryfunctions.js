@@ -1,4 +1,4 @@
-import { tasksObject } from './variables.js';
+import { tasksObject } from './main.js';
 import { saveTasks } from './primaryfunctions.js';
 
 //Función secundaria: Reproducir tareas en el DOM.
@@ -125,12 +125,12 @@ function editTasks(taskDiv, taskId) {
     inputTitle.type = 'text';
     inputTitle.value = taskToUpdate.title;
 
-    const titleAlert = document.createElement('span');
-    titleAlert.classList.add('alert');
+    const alertTitle = document.createElement('span');
+    alertTitle.classList.add('alert');
     
     divTitle.innerHTML = '<span>Tarea:</span>';
     divTitle.appendChild(inputTitle);
-    divTitle.appendChild(titleAlert);
+    divTitle.appendChild(alertTitle);
 
     const [month, day, year] = taskToUpdate.dueDate.split('/');
     const formattedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
@@ -138,54 +138,57 @@ function editTasks(taskDiv, taskId) {
     inputDueDate.value = formattedDate;
     inputDueDate.type = 'date';
     
-    const dueDateAlert = document.createElement('span');
-    dueDateAlert.classList.add('alert');
+    const alertDueDate = document.createElement('span');
+    alertDueDate.classList.add('alert');
 
     divDueDate.innerHTML = '<span>Fecha Límite:</span>';
     divDueDate.appendChild(inputDueDate);
-    divDueDate.appendChild(dueDateAlert);
+    divDueDate.appendChild(alertDueDate);
 
-    saveButton.addEventListener('click', () => {
+    saveButton.addEventListener('click', async () => {
         const newTitle = inputTitle.value.trim();
         const newDueDate = inputDueDate.value;
 
-        if (!newTitle && !newDueDate) {
-            titleAlert.textContent = 'Debes añadir el título de la tarea';
-            dueDateAlert.textContent = 'Debes añadir la fecha límite de la tarea';
-            return;
-        } else if (!newTitle) {
-            titleAlert.textContent = 'Debes añadir el título de la tarea';
-            dueDateAlert.textContent = '';
-            return;
-        } else if (!newDueDate) {
-            titleAlert.textContent = '';
-            dueDateAlert.textContent = 'Debes añadir la fecha límite de la tarea';
-            return;
-        };
+        alertTitle.textContent = '';
+        alertDueDate.textContent = '';
 
-        taskToUpdate.title = newTitle;
-        taskToUpdate.dueDate = new Date(newDueDate + "T00:00:00").toLocaleDateString();
+        try {
+            await Promise.all([
+                inputValidator(newTitle),
+                inputValidator(newDueDate)
+            ]);
 
-        const newTaskTitle = document.createElement('span');
-        const newTaskDueDate = document.createElement('span');
+            taskToUpdate.title = newTitle;
+            taskToUpdate.dueDate = new Date(newDueDate + "T00:00:00").toLocaleDateString();
 
-        divTitle.appendChild(newTaskTitle);
-        divDueDate.appendChild(newTaskDueDate);
+            const newTaskTitle = document.createElement('span');
+            const newTaskDueDate = document.createElement('span');
+
+            divTitle.appendChild(newTaskTitle);
+            divDueDate.appendChild(newTaskDueDate);
+                
+            newTaskTitle.innerText = newTitle;
+            newTaskDueDate.innerText = new Date(newDueDate + "T00:00:00").toLocaleDateString();
+
+            alertTitle.remove();
+            alertDueDate.remove();
+            inputTitle.remove();
+            inputDueDate.remove();
+
+            saveButton.remove();
+            editButton.style.display = 'inline-flex';
+            deleteButton.style.display = 'inline-flex';
+            finalizeButton.style.display = 'inline-flex';
         
-        newTaskTitle.innerText = newTitle;
-        newTaskDueDate.innerText = new Date(newDueDate + "T00:00:00").toLocaleDateString();
-
-        titleAlert.remove();
-        dueDateAlert.remove();
-        inputTitle.remove();
-        inputDueDate.remove();
-
-        saveButton.remove();
-        editButton.style.display = 'inline-flex';
-        deleteButton.style.display = 'inline-flex';
-        finalizeButton.style.display = 'inline-flex';;
-        
-        saveTasks();
+            saveTasks();
+            
+            alertTitle.textContent = '';
+            alertDueDate.textContent = '';
+    
+        } catch (error) {
+            if (!newTitle) alertTitle.textContent = error;
+            if (!newDueDate) alertDueDate.textContent = error;
+        }
     });
 };
 
@@ -194,4 +197,16 @@ function deleteTasks(taskDiv, taskId) {
     tasksObject.tasks = tasksObject.tasks.filter((task) => task.id !== taskId);
     taskDiv.remove();
     saveTasks();
+};
+
+//Función secundaria: Validador de inputs vacíos.
+export async function inputValidator(inputToValidate) {
+    
+    return new Promise((resolve, reject) =>{
+        if (inputToValidate) {
+            resolve(true);
+        } else {
+            reject('Por favor ingresa la información requerida.');
+        }
+    });
 };

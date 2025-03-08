@@ -11,50 +11,11 @@ export function renderTasks(task) {
     
     if (task.status === 'Pendiente') {
         taskDiv.classList.add('pendingTask');
-        taskDiv.innerHTML = `
-        <div class="divTitle">
-            <span>Tarea:</span>
-            <span>${task.title}</span>
-        </div>
-        <div class="divCreationDate">
-            <span>Fecha de Creación:</span>
-            <span>${task.creationDate}</span>
-        </div>
-        <div class="divDueDate">
-            <span>Fecha Límite</span>
-            <span>${task.dueDate}</span>
-        </div>
-        <div class="divStatus">
-            <span>Estado:</span>
-            <span class="spanStatus">${task.status}</span>
-        </div>
-        <div class="divTaskButtons">
-            <button class="editBtn"><img src="files/edit.svg" alt="Editar" title="Editar Tarea"></button>
-            <button class="finalizeBtn"><img src="files/finalize.svg" alt="Finalizar" title="Finalizar Tarea"></button>
-            <button class="deleteBtn"><img src="files/delete.svg" alt="Eliminar" title="Eliminar Tarea"></button>
-        </div>
-        `;
+        taskDiv.innerHTML = pendingTaskrender(task);
         pendingTaskContainer.appendChild(taskDiv);
     } else {
         taskDiv.classList.add('finalizedTask');
-        taskDiv.innerHTML = `
-        <div class="divTitle">
-            <span>Tarea:</span>
-            <span>${task.title}</span>
-        </div>
-        <div class="divCreationDate">
-            <span>Fecha de Creación:</span>
-            <span>${task.creationDate}</span>
-        </div>
-        <div class="divDueDate">
-            <span>Fecha Límite</span>
-            <span>${task.dueDate}</span>
-        </div>
-        <div class="divStatus">
-            <span>Estado:</span>
-            <span>${task.status}</span>
-        </div>
-        `;
+        taskDiv.innerHTML = finalizedTaskrender(task);
         finalizedTaskContainer.appendChild(taskDiv);
     };
 
@@ -93,7 +54,6 @@ export function renderTasks(task) {
             saveTasks();
             editButton.remove();
             finalizeButton.remove();
-            deleteButton.remove();
             taskDiv.remove();
             finalizedTaskContainer.appendChild(taskDiv);
         });
@@ -210,3 +170,55 @@ export async function inputValidator(inputToValidate) {
         }
     });
 };
+
+//Función secundaria: Plantilla de tarea pendiente.
+function pendingTaskrender(task) {
+    return `
+        <div class="divTitle">
+            <span>Tarea:</span>
+            <span>${task.title}</span>
+        </div>
+        <div class="divCreationDate">
+            <span>Fecha de Creación:</span>
+            <span>${task.creationDate}</span>
+        </div>
+        <div class="divDueDate">
+            <span>Fecha Límite</span>
+            <span>${task.dueDate}</span>
+        </div>
+        <div class="divStatus">
+            <span>Estado:</span>
+            <span class="spanStatus">${task.status}</span>
+        </div>
+        <div class="divTaskButtons">
+            <button class="editBtn"><img src="files/edit.svg" alt="Editar" title="Editar Tarea"></button>
+            <button class="finalizeBtn"><img src="files/finalize.svg" alt="Finalizar" title="Finalizar Tarea"></button>
+            <button class="deleteBtn"><img src="files/delete.svg" alt="Eliminar" title="Eliminar Tarea"></button>
+        </div>
+        `;
+}
+
+//Función secundaria: Plantilla de tarea finalizada.
+function finalizedTaskrender(task) {
+    return `
+        <div class="divTitle">
+            <span>Tarea:</span>
+            <span>${task.title}</span>
+        </div>
+        <div class="divCreationDate">
+            <span>Fecha de Creación:</span>
+            <span>${task.creationDate}</span>
+        </div>
+        <div class="divDueDate">
+            <span>Fecha Límite</span>
+            <span>${task.dueDate}</span>
+        </div>
+        <div class="divStatus">
+            <span>Estado:</span>
+            <span>${task.status}</span>
+        </div>
+        <div class="divTaskButtons">
+            <button class="deleteBtn"><img src="files/delete.svg" alt="Eliminar" title="Eliminar Tarea"></button>
+        </div>
+        `;
+}
